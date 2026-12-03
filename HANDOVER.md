@@ -5,7 +5,7 @@
 
 > **Status (2026-12-03):** Phases 0 (rebrand), 1 (gate register, watchman login, Staff) and 2 (notices, complaints) are built and tested on the branch `enhancement`.
 > - **Not merged, not live:** production still runs `main` at `319f878`, under the name "Build Maintain".
-> - **GitHub:** `origin/enhancement` = `99f4dd5` (Phases 0 + 1). The Phase 2 commits after it are local only until the owner says push.
+> - **GitHub:** `origin/enhancement` has everything (Phases 0–2 plus Phase 3 Tasks 1–2), pushed 2026-12-03 at the owner's request. It is **not merged**. Pushing creates a Vercel preview, which uses the production DB.
 > - **Phase 3 (wings + unit types):** Tasks 1–2 of 7 done (schema + rules); continue with Task 3. See the spec in `docs/superpowers/specs/2026-12-03-onecircle-phase3-wings-units-design.md`.
 
 ## Stack
@@ -313,9 +313,9 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
         - **Watchman:** the gate shows the notices card; `/admin/complaints`, `/member/complaints`, `/member/notices` and `/admin/notices` all redirect to `/gate`.
         - Money pages are unchanged (dashboard ₹-10,350 / ₹900 / ₹11,250, dues ₹900). Phase 2 touches no money code, so the before/after numbers check was not repeated.
       - Local test data now includes that notice and that complaint (Open, 3 messages).
-  - **Not pushed:** the Phase 2 commits are local only. GitHub `enhancement` is still at `99f4dd5`.
+  - **Pushed later:** these commits went to GitHub `enhancement` with the Phase 3 Task 1–2 commits (not merged).
   - **Production migration needed at go-live** (in addition to Phase 1's two): `20261203020000_notices_and_complaints`.
-  - **The `enhancement` branch on GitHub is at `99f4dd5`** (pushed at the owner's request, not merged). The Phase 2 commits after it are local only.
+  - **GitHub:** first pushed at `99f4dd5` (Phases 0 + 1); everything after that was pushed too, later on 2026-12-03 (not merged).
 
 - **2026-12-03: Phase 3 (wings + unit types) IN PROGRESS: Tasks 1–2 of 7 done, paused at the session limit.** The owner said yes to Phase 3. Spec, decisions and the 7-task plan are in `docs/superpowers/specs/2026-12-03-onecircle-phase3-wings-units-design.md`.
   - **Owner decisions:**
@@ -338,7 +338,7 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
   - **Then:** Tasks 4–7 from the spec (`unitLabel` everywhere, the wing filter, an optional wing on expenses, bills and staff, then verify).
   - It needs the **before/after numbers check to be byte-identical** for the existing buildings. **Do not junction `node_modules`** into the `main` worktree.
 ## Where we left off
-**Branch `enhancement` (2026-12-03):** Phase 0 (OneCircle rebrand + local Docker DB), Phase 1 (gate register, watchman login, Staff) and Phase 2 (notices, complaints with a reply thread) are **complete and tested**, logged in as every role. Existing numbers are proven unchanged (Phase 1 check; Phase 2 touches no money code). GitHub has `enhancement` up to `99f4dd5`; the Phase 2 commits are local only.
+**Branch `enhancement` (2026-12-03):** Phase 0 (OneCircle rebrand + local Docker DB), Phase 1 (gate register, watchman login, Staff) and Phase 2 (notices, complaints with a reply thread) are **complete and tested**, logged in as every role. Existing numbers are proven unchanged (Phase 1 check; Phase 2 touches no money code). GitHub `enhancement` has all of it (not merged).
 
 **Before going live** (only when the owner says push):
 - Pushing even the `enhancement` branch creates a Vercel *preview* deployment, and preview uses the **production DB**.
