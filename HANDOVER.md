@@ -288,7 +288,7 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
   - **To make another:** `URL=<.env.production-backup DATABASE_URL>; MSYS_NO_PATHCONV=1 docker run --rm -v "D:/development/db-backups:/backup" postgres:17-alpine pg_dump "$URL" --format=custom --compress=9 --file=/backup/live-full_<date>.dump`.
   - **To restore the app tables:** `pg_restore --schema=public --no-owner --no-privileges -d <db> <file>`.
 
-- **2026-12-03: Phase 2 (notices + complaints) IN PROGRESS.** The owner approved it. Design and decisions: `docs/superpowers/specs/2026-12-03-onecircle-phase2-notices-complaints-design.md`. Task checklist: `docs/superpowers/plans/2026-12-03-onecircle-phase2-notices-complaints.md`.
+- **2026-12-03: Phase 2 (notices + complaints) COMPLETE and tested, local only.** The owner approved it. Design and decisions: `docs/superpowers/specs/2026-12-03-onecircle-phase2-notices-complaints-design.md`. Task checklist: `docs/superpowers/plans/2026-12-03-onecircle-phase2-notices-complaints.md`.
   - **Done and committed (local):**
     - Task 1: migration `20261203020000_notices_and_complaints`, applied to the local DB only.
     - Task 2: `src/lib/community.ts` and `scripts/check-community.ts`, both in `npm test`.
@@ -296,13 +296,18 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
     - Task 4: admin complaints (`src/app/admin/complaints/*`, shared `components/complaint-thread.tsx` and `reply-form.tsx`). A status change also posts a line in the thread.
     - Task 5: member `/member/notices` (opening it sets `noticesSeenAt`), `/member/complaints` (raise, `[id]` thread, reply, Reopen), and `components/latest-notices-card.tsx` on the member dashboard and the gate.
     - Task 6: unread badges passed from the admin and member layouts; `resetAllData` and the danger-zone wording include notices and complaints.
-  - **Next:** Task 7, verify:
-    - Run `npm run build` (it may need a second run because of Next's security notice).
-    - Browser check, as in Phase 1 (logins in "Next session"):
-      - Admin: post a notice, then check the badge, reply and status change.
-      - Member: notices badge and the "New" tag, raise a complaint, reply, reopen.
-      - Watchman: the gate notices card; `/admin/complaints` and `/member/complaints` must be blocked.
-    - Then write the Phase 2 HANDOVER entry, commit, and **ask before starting Phase 3**.
+    - Task 7 (verified, **Phase 2 COMPLETE**):
+      - `npm test` (incl. `OK: community`), lint, `tsc` and `npm run build` all pass.
+      - Browser on the local DB:
+        - **Admin:** posted a pinned notice, "Water cut on Saturday".
+        - **Member** `test@gmail.com`: the nav showed "Notices 1"; the dashboard card showed the notice; the Notices page had a "New" tag and visiting cleared the badge; raised "Water leaking in bathroom" (Plumbing, flat first/101, Open).
+        - **Admin:** the nav showed "Complaints 1" with a "New" tag; replied; set the status to Resolved, which added the line "Status changed to Resolved." to the thread.
+        - **Member:** the nav showed "My Complaints 1" with a "New reply" tag; admin messages were labelled "(admin)"; Reopen set it back to Open.
+        - **Watchman:** the gate shows the notices card; `/admin/complaints`, `/member/complaints`, `/member/notices` and `/admin/notices` all redirect to `/gate`.
+        - Money pages are unchanged (dashboard ₹-10,350 / ₹900 / ₹11,250, dues ₹900). Phase 2 touches no money code, so the before/after numbers check was not repeated.
+      - Local test data now includes that notice and that complaint (Open, 3 messages).
+  - **Not pushed:** the Phase 2 commits are local only. GitHub `enhancement` is still at `99f4dd5`.
+  - **Production migration needed at go-live** (in addition to Phase 1's two): `20261203020000_notices_and_complaints`.
   - **The `enhancement` branch on GitHub is at `99f4dd5`** (pushed at the owner's request, not merged). The Phase 2 commits after it are local only.
 
 ## Where we left off
@@ -325,12 +330,12 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
 
 ## Next session: start here
 **First, OneCircle (branch `enhancement`, local only):**
-1. **Phase 2 waits for the owner.** Ask "Should I start Phase 2 (notices and announcements, complaints and requests)?" Never start a phase without a yes. After each phase, update this file first.
+1. **Phases 0, 1 and 2 are done (local).** Ask "Should I start Phase 3 (society → wing → unit: wings, bungalows, plots, per-sq-ft maintenance)?" It is the big data-model change and gets its own design first. Never start a phase without a yes. After each phase, update this file first.
 2. **Nothing goes to GitHub until the owner says "push".**
    - Pushing even the `enhancement` branch makes a Vercel preview deployment, and preview uses the **production DB**, which doesn't have the new tables yet.
    - Go-live order:
      1. Take a fresh backup of the live DB.
-     2. Apply the 2 production migrations (`20261203000000_settings_theme_default_onecircle`, `20261203010000_gate_register_and_staff_roles`), with explicit go-ahead.
+     2. Apply the 3 production migrations (`20261203000000_settings_theme_default_onecircle`, `20261203010000_gate_register_and_staff_roles`, `20261203020000_notices_and_complaints`), with explicit go-ahead.
      3. Merge to `main` and push.
      4. Check the live site.
      5. Decide whether to switch production buildings to the OneCircle theme.
