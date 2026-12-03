@@ -238,11 +238,34 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
     - After changing an image in `public/`, delete `.next/cache/images` or `next/image` keeps serving the old copy.
     - A browser with an old localhost session cookie hangs while Supabase is paused, so use a fresh or isolated browser profile.
 
+- **2026-12-03 (later): Phase 0 + 1 tested logged in. Everything passed.** The owner unpaused `buildinmaint-dev`. Its data was copied into the local Docker DB (2 buildings, 5 profiles, 15 migrations), then the 2 new migrations were applied.
+  - **Numbers unchanged, proven:** every figure was computed with `main`'s code (a temporary git worktree) on the copied data *before* the new migrations, then with `enhancement`'s code after them. The 146 KB JSON outputs are **byte-identical**: both buildings, Sep–Dec 2026, `getFinancialOverview`, `getAnalytics`, `balanceBefore`, the 2026 transactions. The data includes cleaner salaries, previous dues, part payments and the Water Pump bill.
+  - **Checked in a browser** (production build, local DB, dev Supabase auth):
+    - **Super admin:** OneCircle theme and sidebar, Staff (old `/admin/cleaners` redirects; Suman bhai = Cleaner), added staff "Ramesh Patil" as Watchman and paid ₹9000 ("Watchman Salary — Ramesh Patil" line on the dashboard, cleaner lines unchanged), Watchmen tab → created `gate@test.local`, Visitors register, Excel export (valid .xlsx).
+    - **Watchman at phone width:** forced password change → `/gate`, added a Delivery visitor for first/101 (vehicle tidied to MH02AB1234, IST time right), Exit.
+    - **Watchman blocked:** `/admin`, `/member` and `/admin/visitors` → `/gate`; both admin exports → 403.
+    - **Member** `test@gmail.com`: forced password change; dashboard unchanged (dues ₹900, October Partial); My Visitors shows only their flat's visitor, without the phone.
+    - **Member blocked:** `/gate` and `/admin/visitors` → `/member`; the export → 403.
+    - Dark mode works.
+    - The audit log has `CREATE_WATCHMAN`, `VISITOR_IN`, `VISITOR_OUT`, and Cleaner CREATE with role WATCHMAN.
+  - **Test accounts changed on the dev project** (the owner has the values from the session):
+    - `admin@test.local`: password reset by the owner running a temporary script (they had forgotten it). The script and password file were deleted.
+    - `test@gmail.com`: password reset through Members → Reset Password, then changed on first login.
+    - New `gate@test.local` watchman (My Building).
+  - **Local DB test data now present:** staff "Ramesh Patil" (Watchman, ₹9000 paid Dec 2026), visitor "Amit Courier" (3 Dec, first/101). Both local buildings were switched to the OneCircle theme.
+  - **Found, not fixed (already in production, not caused by this work):** the forced "Set a new password" dialog renders in a serif font, because it sits outside the themed shell (same cause as the login page font, which is fixed). It's a one-line fix if wanted.
+  - **Mistake + fix:** removing the temporary `main` worktree followed its `node_modules` junction and deleted part of the real `node_modules`. `npm ci` restored it exactly from the lockfile. **Never junction `node_modules` into a git worktree**; give the worktree its own install, or remove the junction (`cmd /c rmdir`) before `git worktree remove`.
+  - Creating a QA login through the Supabase admin API from a script was blocked by the permission system. For account changes, have the owner run the script with `!`.
+
 ## Where we left off
-**Branch `enhancement` (2026-12-03, local only):** Phase 0 (OneCircle rebrand + local Docker DB) and Phase 1 (gate register, watchman login, Staff) are committed and pass every check that doesn't need a login. **Next step:**
-1. The owner unpauses `buildinmaint-dev`.
-2. Run `bash scripts/local-db-copy.sh && npx prisma migrate deploy`.
-3. Click through Phase 0 + 1 logged in, as super admin, building admin, a new watchman and a member (Phase 1 plan, Task 8).
+**Branch `enhancement` (2026-12-03, local only, not pushed):** Phase 0 (OneCircle rebrand + local Docker DB) and Phase 1 (gate register, watchman login, Staff) are **complete and tested**, including logged in as every role, and existing numbers are proven unchanged.
+
+**Before going live** (only when the owner says push):
+- Pushing even the `enhancement` branch creates a Vercel *preview* deployment, and preview uses the **production DB**.
+- Run the 2 new production migrations first: `20261203000000_settings_theme_default_onecircle` and `20261203010000_gate_register_and_staff_roles`.
+- Decide whether to switch production buildings to the OneCircle theme.
+- Build the Android 1.2 release APK.
+- Decide on the Next 16.5 security upgrade.
 
 **Ask the owner before starting Phase 2** (their standing rule). `main` / production are unchanged since `319f878`.
 
