@@ -25,7 +25,7 @@ import java.io.OutputStream;
 import java.net.URISyntaxException;
 import org.json.JSONObject;
 
-/** The whole app: the Build Maintain site in the app's own WebView, plus what a browser would normally do for it. */
+/** The whole app: the OneCircle site in the app's own WebView, plus what a browser would normally do for it. */
 public class MainActivity extends Activity {
     private static final String START_URL = BuildConfig.START_URL;
 
@@ -146,7 +146,7 @@ public class MainActivity extends Activity {
         long now = SystemClock.elapsedRealtime();
         if (now - lastPrint < 2000) return; // the page and the app can both ask for the same print
         lastPrint = now;
-        String name = "Build Maintain receipt";
+        String name = "OneCircle receipt";
         PrintManager printer = (PrintManager) getSystemService(PRINT_SERVICE);
         printer.print(name, web.createPrintDocumentAdapter(name), null);
     }
@@ -176,7 +176,7 @@ public class MainActivity extends Activity {
         public void save(String base64, String name, String mime) {
             try {
                 saveFile(Base64.decode(base64, Base64.DEFAULT), name, mime);
-                toast("Saved " + name + " to " + (mime.startsWith("image/") ? "Pictures/Build Maintain" : "Downloads"));
+                toast("Saved " + name + " to " + (mime.startsWith("image/") ? "Pictures/OneCircle" : "Downloads"));
             } catch (Exception e) {
                 toast("Could not save " + name + ".");
             }
@@ -215,14 +215,14 @@ public class MainActivity extends Activity {
         startActivity(Intent.createChooser(send, "Send receipt")); // no WhatsApp: Android's share menu
     }
 
-    // Images go to Pictures/Build Maintain (shows in the gallery), everything else to Downloads.
+    // Images go to Pictures/OneCircle (shows in the gallery), everything else to Downloads.
     private Uri saveFile(byte[] data, String name, String mime) throws IOException {
         boolean image = mime.startsWith("image/");
         ContentValues values = new ContentValues();
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
         values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
         values.put(MediaStore.MediaColumns.RELATIVE_PATH,
-            image ? Environment.DIRECTORY_PICTURES + "/Build Maintain" : Environment.DIRECTORY_DOWNLOADS);
+            image ? Environment.DIRECTORY_PICTURES + "/OneCircle" : Environment.DIRECTORY_DOWNLOADS);
         Uri collection = image ? MediaStore.Images.Media.EXTERNAL_CONTENT_URI : MediaStore.Downloads.EXTERNAL_CONTENT_URI;
         Uri file = getContentResolver().insert(collection, values);
         if (file == null) throw new IOException("Could not create " + name);

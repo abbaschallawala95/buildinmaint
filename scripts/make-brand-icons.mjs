@@ -32,7 +32,7 @@ await icon("public/icons/icon-192.png", 192, 0.78);
 await icon("public/icons/icon-512.png", 512, 0.78);
 await icon("public/icons/icon-maskable-512.png", 512, 0.6); // inside the 80% safe zone
 await icon("public/brand/onecircle-mark.png", 256, 0.86);
-await icon("android/app/src/main/res/drawable-nodpi/ic_launcher_fg.png", 432, 0.9);
+await icon("android/app/src/main/res/drawable-nodpi/ic_launcher_fg.png", 432, 0.78); // adaptive icon: drawn with a 12% inset, must fit the 66% safe circle
 
 const logo = await sharp(LOGO).flatten({ background: WHITE }).trim({ threshold: 20 }).resize({ width: 1200 }).png().toFile("public/brand/onecircle-logo.png");
 console.log("wrote public/brand/onecircle-logo.png", `${logo.width}x${logo.height}`);
