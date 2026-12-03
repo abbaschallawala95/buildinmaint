@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { homeFor } from "@/lib/roles";
 
 const schema = z.object({
   email: z.string().email(),
@@ -29,7 +30,7 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
     return { error: "This account is not active. Contact your building admin." };
   }
 
-  redirect(profile.role === "MEMBER" ? "/member" : "/admin");
+  redirect(homeFor(profile.role));
 }
 
 export async function logout() {

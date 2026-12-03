@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { homeFor } from "@/lib/roles";
 import type { Profile, Role } from "@/generated/prisma/client";
 
 // cache(): the layout and the page both ask for the profile on every navigation; this makes
@@ -32,7 +33,7 @@ export async function requireRoleOrRedirect(role: Role | Role[]): Promise<Profil
   const profile = await getCurrentProfile();
   if (!profile || !profile.isActive) redirect("/login");
   if (!allowed.includes(profile.role)) {
-    redirect(profile.role === "MEMBER" ? "/member" : "/admin");
+    redirect(homeFor(profile.role));
   }
   return profile;
 }

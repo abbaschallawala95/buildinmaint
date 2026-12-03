@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentProfile } from "@/lib/auth";
+import { canAccess, homeFor } from "@/lib/roles";
 import type { Profile } from "@/generated/prisma/client";
 
 export const SELECTED_BUILDING_COOKIE = "selectedBuildingId";
@@ -25,14 +26,14 @@ const superAdminBuildingId = cache(async (): Promise<string | null> => {
 export async function requireAdminContext(): Promise<{ profile: Profile; buildingId: string }> {
   const profile = await getCurrentProfile();
   if (!profile || !profile.isActive) redirect("/login");
-  if (profile.role === "MEMBER") redirect("/member");
+  if (!canAccess(profile.role, "admin")) redirect(homeFor(profile.role));
 
   if (profile.role === "BUILDING_ADMIN") {
     if (!profile.buildingId) redirect("/login");
     return { profile, buildingId: profile.buildingId };
   }
 
-  // SUPER_ADMIN
+  // SUPER_ADMIN (the only other admin role)
   const buildingId = await superAdminBuildingId();
   if (!buildingId) redirect("/admin/buildings");
   return { profile, buildingId };
@@ -53,7 +54,7 @@ export async function requireSuperAdmin(): Promise<Profile> {
 export async function getAdminNavContext(): Promise<{ profile: Profile; buildingId: string | null }> {
   const profile = await getCurrentProfile();
   if (!profile || !profile.isActive) redirect("/login");
-  if (profile.role === "MEMBER") redirect("/member");
+  if (!canAccess(profile.role, "admin")) redirect(homeFor(profile.role));
 
   if (profile.role === "BUILDING_ADMIN") {
     return { profile, buildingId: profile.buildingId };
