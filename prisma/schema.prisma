@@ -26,6 +26,24 @@ enum StaffRole {
   OTHER
 }
 
+enum ComplaintStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum ComplaintCategory {
+  PLUMBING
+  ELECTRICAL
+  LIFT
+  CLEANING
+  SECURITY
+  PARKING
+  NOISE
+  OTHER
+}
+
 enum VisitorType {
   GUEST
   DELIVERY
@@ -66,6 +84,8 @@ model Building {
   sharedAnalytics           SharedAnalytics[]
   electricityBillCategories ElectricityBillCategory[]
   visitorEntries            VisitorEntry[]
+  notices                   Notice[]
+  complaints                Complaint[]
 
   @@map("buildings")
 }
@@ -93,6 +113,10 @@ model Profile {
   auditLogs               AuditLog[]            @relation("AuditActor")
   recordedVisitors        VisitorEntry[]        @relation("VisitorRecordedBy")
   exitedVisitors          VisitorEntry[]        @relation("VisitorExitedBy")
+  postedNotices           Notice[]              @relation("NoticePostedBy")
+  complaints              Complaint[]           @relation("ComplaintRaisedBy")
+  complaintMessages       ComplaintMessage[]    @relation("ComplaintMessageAuthor")
+  noticesSeenAt           DateTime? // when this person last opened Notices (drives the unread badge)
 
   @@map("profiles")
 }
@@ -122,6 +146,7 @@ model Flat {
   additionalCharges AdditionalCharge[]
   maintenanceRates  FlatMaintenanceRate[]
   visitorEntries    VisitorEntry[]
+  complaints        Complaint[]
 
   @@unique([floorId, flatNumber])
   @@map("flats")
@@ -386,4 +411,65 @@ model VisitorEntry {
   @@index([buildingId, inAt])
   @@index([buildingId, outAt])
   @@map("visitor_entries")
+}
+
+// A notice from the admin to everyone in the building (members, and watchmen at the gate).
+// endsOn: last day it is shown (an India date stored at 00:00 UTC); null = until deleted.
+model Notice {
+  id         String    @id @default(uuid())
+  buildingId String
+  title      String
+  body       String
+  pinned     Boolean   @default(false)
+  endsOn     DateTime?
+  postedById String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  postedBy Profile? @relation("NoticePostedBy", fields: [postedById], references: [id], onDelete: SetNull)
+
+  @@index([buildingId, createdAt])
+  @@map("notices")
+}
+
+// A member's complaint or request, with a reply thread. lastActivityAt vs memberSeenAt/adminSeenAt
+// drives the unread badges; whoever acts also marks it seen for themselves.
+model Complaint {
+  id             String            @id @default(uuid())
+  buildingId     String
+  raisedById     String
+  flatId         String?
+  category       ComplaintCategory
+  title          String
+  body           String
+  status         ComplaintStatus   @default(OPEN)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  lastActivityAt DateTime          @default(now())
+  memberSeenAt   DateTime          @default(now())
+  adminSeenAt    DateTime?
+
+  building Building           @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  raisedBy Profile            @relation("ComplaintRaisedBy", fields: [raisedById], references: [id], onDelete: Cascade)
+  flat     Flat?              @relation(fields: [flatId], references: [id], onDelete: SetNull)
+  messages ComplaintMessage[]
+
+  @@index([buildingId, status])
+  @@index([raisedById])
+  @@map("complaints")
+}
+
+model ComplaintMessage {
+  id          String   @id @default(uuid())
+  complaintId String
+  authorId    String?
+  body        String
+  createdAt   DateTime @default(now())
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  author    Profile?  @relation("ComplaintMessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_messages")
 }
