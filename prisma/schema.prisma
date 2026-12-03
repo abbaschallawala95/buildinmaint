@@ -26,6 +26,15 @@ enum StaffRole {
   OTHER
 }
 
+enum UnitType {
+  FLAT
+  BUNGALOW
+  ROW_HOUSE
+  PLOT
+  SHOP
+  OTHER
+}
+
 enum ComplaintStatus {
   OPEN
   IN_PROGRESS
@@ -85,6 +94,7 @@ model Building {
   electricityBillCategories ElectricityBillCategory[]
   visitorEntries            VisitorEntry[]
   notices                   Notice[]
+  wings                     Wing[]
   complaints                Complaint[]
 
   @@map("buildings")
@@ -130,6 +140,9 @@ model Floor {
   building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   flats    Flat[]
 
+  wingId String? // optional wing; in the app a floor is a general group (floor / lane / sector)
+  wing   Wing?   @relation(fields: [wingId], references: [id], onDelete: NoAction)
+
   @@map("floors")
 }
 
@@ -147,6 +160,7 @@ model Flat {
   maintenanceRates  FlatMaintenanceRate[]
   visitorEntries    VisitorEntry[]
   complaints        Complaint[]
+  unitType          UnitType              @default(FLAT)
 
   @@unique([floorId, flatNumber])
   @@map("flats")
@@ -235,6 +249,9 @@ model Expense {
   category   ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   recordedBy Profile?        @relation("ExpenseRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
 
+  wingId String? // null = society-wide
+  wing   Wing?   @relation(fields: [wingId], references: [id], onDelete: SetNull)
+
   @@map("expenses")
 }
 
@@ -254,6 +271,9 @@ model ElectricityBill {
   building   Building                @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   category   ElectricityBillCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   recordedBy Profile?                @relation("BillRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  wingId String? // null = society-wide
+  wing   Wing?   @relation(fields: [wingId], references: [id], onDelete: SetNull)
 
   @@map("electricity_bills")
 }
@@ -282,6 +302,9 @@ model Cleaner {
   building      Building               @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   payments      CleanerPayment[]
   salaryHistory CleanerSalaryHistory[]
+
+  wingId String? // null = works for the whole society
+  wing   Wing?   @relation(fields: [wingId], references: [id], onDelete: SetNull)
 
   @@map("cleaners")
 }
@@ -472,4 +495,23 @@ model ComplaintMessage {
 
   @@index([complaintId, createdAt])
   @@map("complaint_messages")
+}
+
+// A wing/tower of a society (the Building). Optional: a society without wings works as before.
+// Groups (floors/lanes/sectors) belong to a wing; expenses, bills and staff can be tagged to one.
+model Wing {
+  id         String   @id @default(uuid())
+  buildingId String
+  name       String
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  building         Building          @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  floors           Floor[]
+  expenses         Expense[]
+  electricityBills ElectricityBill[]
+  cleaners         Cleaner[]
+
+  @@unique([buildingId, name])
+  @@map("wings")
 }
