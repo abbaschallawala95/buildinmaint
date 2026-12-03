@@ -293,12 +293,16 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
     - Task 1: migration `20261203020000_notices_and_complaints`, applied to the local DB only.
     - Task 2: `src/lib/community.ts` and `scripts/check-community.ts`, both in `npm test`.
     - Task 3: Admin → Notices (`src/app/admin/notices/*`), the shared `src/components/notice-list.tsx`, a new `ui/textarea.tsx`, and nav links plus a `badges` prop on `NavShell` (unread counts keyed by href).
-  - **Next:**
-    - Task 4: admin complaints, including `[id]` with the thread.
-    - Task 5: member notices and complaints, plus a dashboard card.
-    - Task 6: gate notices card, pass `badges` from the layouts, add notices and complaints to `resetAllData` and the danger-zone wording.
-    - Task 7: verify, then the browser check as admin, member and watchman.
-  - Nav links for member Notices / My Complaints and admin Complaints **already exist** in `nav-shell.tsx`, but their pages are not built yet (they 404 until Tasks 4–5).
+    - Task 4: admin complaints (`src/app/admin/complaints/*`, shared `components/complaint-thread.tsx` and `reply-form.tsx`). A status change also posts a line in the thread.
+    - Task 5: member `/member/notices` (opening it sets `noticesSeenAt`), `/member/complaints` (raise, `[id]` thread, reply, Reopen), and `components/latest-notices-card.tsx` on the member dashboard and the gate.
+    - Task 6: unread badges passed from the admin and member layouts; `resetAllData` and the danger-zone wording include notices and complaints.
+  - **Next:** Task 7, verify:
+    - Run `npm run build` (it may need a second run because of Next's security notice).
+    - Browser check, as in Phase 1 (logins in "Next session"):
+      - Admin: post a notice, then check the badge, reply and status change.
+      - Member: notices badge and the "New" tag, raise a complaint, reply, reopen.
+      - Watchman: the gate notices card; `/admin/complaints` and `/member/complaints` must be blocked.
+    - Then write the Phase 2 HANDOVER entry, commit, and **ask before starting Phase 3**.
   - **The `enhancement` branch on GitHub is at `99f4dd5`** (pushed at the owner's request, not merged). The Phase 2 commits after it are local only.
 
 ## Where we left off
