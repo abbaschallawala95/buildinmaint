@@ -194,8 +194,57 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
   - **State at the end of the session:** the dev Supabase project was **paused**, so the local DB has the full schema (all migrations) but **no data yet**, and **nothing has been checked in a browser**. `npm test` (incl. `OK: 9 themes`, `OK: brand`), lint and `tsc` pass.
   - Not done: the PDF/Excel exports still use the old indigo header colour (`BRAND` in `src/lib/export/dues-workbook.ts` and the PDF builders). Ask the owner whether to recolour them.
 
+- **2026-12-03**: **Phase 1: gate register, watchman login, Staff.** Branch `enhancement`, **local only, not pushed.** Plan: `docs/superpowers/plans/2026-12-03-onecircle-phase1-gate-staff.md`.
+  - **Migration** `20261203010000_gate_register_and_staff_roles` is additive and applied to the local DB only:
+    - the `WATCHMAN` value on `Role`
+    - the enums `StaffRole` and `VisitorType`
+    - `cleaners.role` (default `CLEANER`)
+    - the new table `visitor_entries` (RLS on)
+  - **Role allow-lists (security):** before this, `requireAdminContext()` / `getAdminNavContext()` / `page.tsx` / the login redirect treated any role other than MEMBER/BUILDING_ADMIN as Super Admin. `src/lib/roles.ts` (`canAccess`, `homeFor`, check `scripts/check-roles.ts`) now decides:
+    - `/admin` is SUPER_ADMIN/BUILDING_ADMIN only
+    - `/member` is MEMBER only
+    - `/gate` is WATCHMAN only
+    - the proxy protects `/gate`
+
+    **Any future role must be added to `roles.ts`.**
+  - **Staff:** `/admin/cleaners` moved to `/admin/staff` (the old URL redirects). There's a Role column and select (Cleaner / Watchman / Gardener / Lift Operator / Other, `src/lib/staff.ts`). The tables are unchanged.
+    - The transaction head is now `<Role> Salary`, so cleaners stay exactly "Cleaner Salary" and watchmen show "Watchman Salary". Totals are unchanged.
+  - **Watchman logins:** Admin → Members has **Members | Watchmen** tabs (`?tab=watchmen`); actions are in `src/app/admin/users/watchman-actions.ts`.
+    - Every lookup is pinned to `role: "WATCHMAN"`. The rules match member logins: forced password change, minimum 8 characters, auth rollback.
+    - The row actions are shared (`MemberRowActions kind="watchman"`).
+    - Deleting a watchman keeps their gate entries.
+    - "Erase data" removes watchmen and visitors too; building delete already did.
+  - **Gate (`/gate`, phone-first):**
+    - "New visitor" (name, type buttons, flat, mobile, people, vehicle, note)
+    - "Inside now" with **Exit**
+    - "Today" (IST day)
+    - It uses `NavShell role="gate"`, so it gets the building's theme, dark mode and sign out.
+    - Rules are in `src/lib/visitors.ts` (check `scripts/check-visitors.ts`).
+  - **Admin → Visitors:**
+    - Filters: from/to/flat/type/status. The shared filter in `src/lib/visitors-query.ts` is used by both the page and the export.
+    - Paged 50 at a time, with Edit (incl. in/out times as IST), Delete and Exit.
+    - Excel via `/api/admin/export/visitors`.
+    - Audit actions: `VISITOR_IN`, `VISITOR_OUT`, `UPDATE_VISITOR`, `DELETE_VISITOR`, `CREATE_WATCHMAN`, `UPDATE_WATCHMAN`, `DELETE_WATCHMAN`.
+  - **Member → My Visitors:** the member's own flat, last 90 days, read-only, without the visitor's phone.
+  - **Verified:**
+    - `npm test` (now incl. `OK: roles`, `OK: visitors`), lint, `tsc` and `npm run build` all pass.
+    - A throwaway DB script on the local DB checked: new building → OneCircle theme; Cleaner/Watchman salary heads and the total; every visitor filter; no other-building leak; flat delete keeps visits; building delete removes them. It cleaned up after itself.
+    - Signed out, against the production build: `/gate`, `/admin/staff`, `/admin/visitors`, `/admin/cleaners` and `/member/visitors` redirect to login; the visitors export returns 403; the title, manifest and icons say OneCircle.
+    - The login page was checked in the browser at desktop and phone width. The logo is now transparent and centred, and the login page gained the brand font (it was rendering in serif).
+  - **NOT verified (needs login):** no logged-in page has been opened in a browser, because the dev Supabase project is still paused. That covers the sidebar, Staff, Watchmen tab, gate, Visitors, My Visitors and dark mode. Do the plan's Task 8 steps 2–5 first thing.
+  - **Gotchas this session:**
+    - `npm run build` stops once with Next's "SecurityFatalError" upgrade notice; re-running continues. `npm audit` lists moderate Next advisories for 16.0.0–16.4.4, fixed in 16.5.0 (`use cache`, Edge, image SVG, self-hosted response forwarding). Upgrading is the owner's call, since it affects production too.
+    - Stopping a background `next start` leaves the node process on port 3000. Kill it by PID (check that the command line contains `next`).
+    - After changing an image in `public/`, delete `.next/cache/images` or `next/image` keeps serving the old copy.
+    - A browser with an old localhost session cookie hangs while Supabase is paused, so use a fresh or isolated browser profile.
+
 ## Where we left off
-**Branch `enhancement` (2026-12-03, local only):** Phase 0 (OneCircle rebrand + local Docker DB) is committed. Phase 1 (gate register, watchman login, Staff) comes next. Before any browser test, the owner must unpause `buildinmaint-dev`; then run `bash scripts/local-db-copy.sh && npx prisma migrate deploy`. `main` / production are unchanged since `319f878`.
+**Branch `enhancement` (2026-12-03, local only):** Phase 0 (OneCircle rebrand + local Docker DB) and Phase 1 (gate register, watchman login, Staff) are committed and pass every check that doesn't need a login. **Next step:**
+1. The owner unpauses `buildinmaint-dev`.
+2. Run `bash scripts/local-db-copy.sh && npx prisma migrate deploy`.
+3. Click through Phase 0 + 1 logged in, as super admin, building admin, a new watchman and a member (Phase 1 plan, Task 8).
+
+**Ask the owner before starting Phase 2** (their standing rule). `main` / production are unchanged since `319f878`.
 
 **Latest push (2026-11-12):** `319f878`: the native Android app (`android/`, not deployed by Vercel) and the WhatsApp attach change in `receipt-buttons.tsx`. Local `main` equals `origin/main`. The `native-android-app` branch is merged and can be deleted. The current APK is v1.1 (versionCode 2); for the next app change, bump `versionCode` and rebuild with the key in `%USERPROFILE%\BuildMaintain-keys`.
 
