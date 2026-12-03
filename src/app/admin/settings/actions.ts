@@ -53,6 +53,8 @@ export async function resetAllData(_prev: { error?: string }, formData: FormData
 
   await prisma.$transaction([
     prisma.visitorEntry.deleteMany({ where: { buildingId } }),
+    prisma.notice.deleteMany({ where: { buildingId } }),
+    prisma.complaint.deleteMany({ where: { buildingId } }),
     prisma.cleaner.deleteMany({ where: { buildingId } }),
     prisma.expense.deleteMany({ where: { buildingId } }),
     prisma.expenseCategory.deleteMany({ where: { buildingId } }),
