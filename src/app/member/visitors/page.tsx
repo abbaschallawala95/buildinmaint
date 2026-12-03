@@ -6,12 +6,13 @@ import { Badge } from "@/components/ui/badge";
 import { formatIST, visitorTypeLabel } from "@/lib/visitors";
 
 const DAYS = 90;
+const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
 // Visitors to the member's own flat, as recorded at the gate. The visitor's phone isn't shown.
 export default async function MyVisitorsPage() {
   const profile = await requireRoleOrRedirect("MEMBER");
   const flat = await prisma.flat.findFirst({ where: { memberId: profile.id } });
-  const since = new Date(Date.now() - DAYS * 24 * 60 * 60 * 1000);
+  const since = daysAgo(DAYS);
   const entries = flat
     ? await prisma.visitorEntry.findMany({
         where: { flatId: flat.id, buildingId: profile.buildingId!, inAt: { gte: since } },
