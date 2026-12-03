@@ -5,7 +5,7 @@ import { ThemeProvider } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Building2, LayoutDashboard, Users, Wallet, Receipt, Zap, Settings, History, Menu, X, Sparkles, PiggyBank, HandCoins, FileDown, Landmark, Palette, BarChart3, ClipboardList } from "lucide-react";
+import { LogOut, Building2, LayoutDashboard, Users, Wallet, Receipt, Zap, Settings, History, Menu, X, Sparkles, PiggyBank, HandCoins, FileDown, Landmark, Palette, BarChart3, ClipboardList, DoorOpen } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -27,11 +27,16 @@ const NAV_BY_ROLE = {
     { href: "/admin/expenses", label: "Expenses", icon: Receipt },
     { href: "/admin/electricity", label: "Electricity Bills", icon: Zap },
     { href: "/admin/staff", label: "Staff", icon: Sparkles },
+    { href: "/admin/visitors", label: "Visitors", icon: DoorOpen },
     { href: "/admin/export", label: "Export", icon: FileDown },
     { href: "/admin/audit-log", label: "Audit Log", icon: History },
     { href: "/admin/settings", label: "Settings", icon: Settings },
   ],
-  member: [{ href: "/member", label: "Dashboard", icon: LayoutDashboard }],
+  member: [
+    { href: "/member", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/member/visitors", label: "My Visitors", icon: DoorOpen },
+  ],
+  gate: [{ href: "/gate", label: "Gate", icon: DoorOpen }],
 } as const;
 
 export function NavShell({
