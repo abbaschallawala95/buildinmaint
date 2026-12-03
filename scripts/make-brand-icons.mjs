@@ -34,5 +34,19 @@ await icon("public/icons/icon-maskable-512.png", 512, 0.6); // inside the 80% sa
 await icon("public/brand/onecircle-mark.png", 256, 0.86);
 await icon("android/app/src/main/res/drawable-nodpi/ic_launcher_fg.png", 432, 0.78); // adaptive icon: drawn with a 12% inset, must fit the 66% safe circle
 
-const logo = await sharp(LOGO).flatten({ background: WHITE }).trim({ threshold: 20 }).resize({ width: 1200 }).png().toFile("public/brand/onecircle-logo.png");
-console.log("wrote public/brand/onecircle-logo.png", `${logo.width}x${logo.height}`);
+// The wordmark with its white background made transparent, so it sits cleanly on any light card.
+// Each pixel's alpha comes from how far it is from white; its colour is un-mixed from white to match.
+const { data, info } = await sharp(LOGO)
+  .flatten({ background: WHITE })
+  .trim({ threshold: 20 })
+  .resize({ width: 1200 })
+  .ensureAlpha()
+  .raw()
+  .toBuffer({ resolveWithObject: true });
+for (let i = 0; i < data.length; i += 4) {
+  const a = Math.min(1, Math.max(0, 255 - Math.min(data[i], data[i + 1], data[i + 2]) - 8) / 48); // ignore the near-white haze
+  for (let c = 0; c < 3; c++) data[i + c] = a ? Math.max(0, Math.round((data[i + c] - 255 * (1 - a)) / a)) : 0;
+  data[i + 3] = Math.round(a * 255);
+}
+await sharp(data, { raw: info }).png().toFile("public/brand/onecircle-logo.png");
+console.log("wrote public/brand/onecircle-logo.png", `${info.width}x${info.height}`);
