@@ -5,7 +5,7 @@ import { ThemeProvider } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Building2, LayoutDashboard, Users, Wallet, Receipt, Zap, Settings, History, Menu, X, Sparkles, PiggyBank, HandCoins, FileDown, Landmark, Palette, BarChart3, ClipboardList, DoorOpen } from "lucide-react";
+import { LogOut, Building2, LayoutDashboard, Users, Wallet, Receipt, Zap, Settings, History, Menu, X, Sparkles, PiggyBank, HandCoins, FileDown, Landmark, Palette, BarChart3, ClipboardList, DoorOpen, Megaphone, MessageSquareWarning } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -28,12 +28,16 @@ const NAV_BY_ROLE = {
     { href: "/admin/electricity", label: "Electricity Bills", icon: Zap },
     { href: "/admin/staff", label: "Staff", icon: Sparkles },
     { href: "/admin/visitors", label: "Visitors", icon: DoorOpen },
+    { href: "/admin/notices", label: "Notices", icon: Megaphone },
+    { href: "/admin/complaints", label: "Complaints", icon: MessageSquareWarning },
     { href: "/admin/export", label: "Export", icon: FileDown },
     { href: "/admin/audit-log", label: "Audit Log", icon: History },
     { href: "/admin/settings", label: "Settings", icon: Settings },
   ],
   member: [
     { href: "/member", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/member/notices", label: "Notices", icon: Megaphone },
+    { href: "/member/complaints", label: "My Complaints", icon: MessageSquareWarning },
     { href: "/member/visitors", label: "My Visitors", icon: DoorOpen },
   ],
   gate: [{ href: "/gate", label: "Gate", icon: DoorOpen }],
@@ -48,6 +52,7 @@ export function NavShell({
   buildings,
   selectedBuildingId,
   skin,
+  badges,
   children,
 }: {
   skin: string; // building theme key (src/lib/themes.ts); unknown keys fall back to the default
@@ -58,6 +63,7 @@ export function NavShell({
   isSuperAdmin?: boolean;
   buildings?: { id: string; name: string }[];
   selectedBuildingId?: string;
+  badges?: Record<string, number>; // unread counts by link href (plain numbers from the server layout)
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -169,6 +175,14 @@ export function NavShell({
               >
                 <Icon className="size-4" />
                 <span className={rail("md:sr-only")}>{l.label}</span>
+                {!!badges?.[l.href] && (
+                  <span
+                    className={`ml-auto rounded-full bg-sidebar-primary px-1.5 text-xs font-semibold leading-5 text-sidebar-primary-foreground ${rail("md:sr-only")}`}
+                    aria-label={`${badges[l.href]} new`}
+                  >
+                    {badges[l.href]}
+                  </span>
+                )}
               </Link>
             );
           })}
