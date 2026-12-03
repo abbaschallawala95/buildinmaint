@@ -288,6 +288,19 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
   - **To make another:** `URL=<.env.production-backup DATABASE_URL>; MSYS_NO_PATHCONV=1 docker run --rm -v "D:/development/db-backups:/backup" postgres:17-alpine pg_dump "$URL" --format=custom --compress=9 --file=/backup/live-full_<date>.dump`.
   - **To restore the app tables:** `pg_restore --schema=public --no-owner --no-privileges -d <db> <file>`.
 
+- **2026-12-03: Phase 2 (notices + complaints) IN PROGRESS.** The owner approved it. Design and decisions: `docs/superpowers/specs/2026-12-03-onecircle-phase2-notices-complaints-design.md`. Task checklist: `docs/superpowers/plans/2026-12-03-onecircle-phase2-notices-complaints.md`.
+  - **Done and committed (local):**
+    - Task 1: migration `20261203020000_notices_and_complaints`, applied to the local DB only.
+    - Task 2: `src/lib/community.ts` and `scripts/check-community.ts`, both in `npm test`.
+    - Task 3: Admin → Notices (`src/app/admin/notices/*`), the shared `src/components/notice-list.tsx`, a new `ui/textarea.tsx`, and nav links plus a `badges` prop on `NavShell` (unread counts keyed by href).
+  - **Next:**
+    - Task 4: admin complaints, including `[id]` with the thread.
+    - Task 5: member notices and complaints, plus a dashboard card.
+    - Task 6: gate notices card, pass `badges` from the layouts, add notices and complaints to `resetAllData` and the danger-zone wording.
+    - Task 7: verify, then the browser check as admin, member and watchman.
+  - Nav links for member Notices / My Complaints and admin Complaints **already exist** in `nav-shell.tsx`, but their pages are not built yet (they 404 until Tasks 4–5).
+  - **The `enhancement` branch on GitHub is at `99f4dd5`** (pushed at the owner's request, not merged). The Phase 2 commits after it are local only.
+
 ## Where we left off
 **Branch `enhancement` (2026-12-03, local only, not pushed):** Phase 0 (OneCircle rebrand + local Docker DB) and Phase 1 (gate register, watchman login, Staff) are **complete and tested**, including logged in as every role, and existing numbers are proven unchanged.
 
