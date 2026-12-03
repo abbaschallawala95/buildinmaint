@@ -6,7 +6,7 @@
 > **Status (2026-12-03):** Phases 0 (rebrand), 1 (gate register, watchman login, Staff) and 2 (notices, complaints) are built and tested on the branch `enhancement`.
 > - **Not merged, not live:** production still runs `main` at `319f878`, under the name "Build Maintain".
 > - **GitHub:** `origin/enhancement` = `99f4dd5` (Phases 0 + 1). The Phase 2 commits after it are local only until the owner says push.
-> - **Next phase:** Phase 3, which waits for the owner's yes.
+> - **Phase 3 (wings + unit types):** design approved, building not started yet. See the spec in `docs/superpowers/specs/2026-12-03-onecircle-phase3-wings-units-design.md`.
 
 ## Stack
 - Next.js 16, React 19, Tailwind 4, shadcn/ui components (`src/components/ui`)
@@ -317,6 +317,13 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
   - **Production migration needed at go-live** (in addition to Phase 1's two): `20261203020000_notices_and_complaints`.
   - **The `enhancement` branch on GitHub is at `99f4dd5`** (pushed at the owner's request, not merged). The Phase 2 commits after it are local only.
 
+- **2026-12-03: Phase 3 (wings + unit types) STARTED: design approved, no code yet.** The owner said yes to Phase 3. Spec, decisions and the 7-task plan are in `docs/superpowers/specs/2026-12-03-onecircle-phase3-wings-units-design.md`.
+  - **Owner decisions:**
+    - In scope: wings; bungalows, row houses and plots; per-wing figures. Per-sq-ft maintenance stays on the roadmap.
+    - **One society account filtered by wing.** `Building` = the society; the closing balance shows only for "All wings".
+    - **Units without floors are grouped**: `Floor` becomes a general group (floor, lane or sector), and units get a type (Flat, Bungalow, Row House, Plot, Shop, Other).
+  - **Next step:** Task 1 (the schema + migration `20261203030000_wings_and_unit_types`), then follow the plan in the spec.
+  - It needs the **before/after numbers check to be byte-identical** for the existing buildings. **Do not junction `node_modules`** into the `main` worktree.
 ## Where we left off
 **Branch `enhancement` (2026-12-03):** Phase 0 (OneCircle rebrand + local Docker DB), Phase 1 (gate register, watchman login, Staff) and Phase 2 (notices, complaints with a reply thread) are **complete and tested**, logged in as every role. Existing numbers are proven unchanged (Phase 1 check; Phase 2 touches no money code). GitHub has `enhancement` up to `99f4dd5`; the Phase 2 commits are local only.
 
@@ -337,7 +344,7 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
 
 ## Next session: start here
 **First, OneCircle (branch `enhancement`, local only):**
-1. **Phases 0, 1 and 2 are done (local).** Ask "Should I start Phase 3 (society → wing → unit: wings, bungalows, plots, per-sq-ft maintenance)?" It is the big data-model change and gets its own design first. Never start a phase without a yes. After each phase, update this file first.
+1. **Phases 0, 1 and 2 are done (local). Phase 3 is approved and designed; continue with its Task 1** (spec: `docs/superpowers/specs/2026-12-03-onecircle-phase3-wings-units-design.md`). Never start a phase without a yes. After each phase, update this file first.
 2. **Nothing goes to GitHub until the owner says "push".**
    - Pushing even the `enhancement` branch makes a Vercel preview deployment, and preview uses the **production DB**, which doesn't have the new tables yet.
    - Go-live order:
