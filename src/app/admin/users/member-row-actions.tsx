@@ -13,9 +13,35 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { setMemberActive, resetMemberPassword, deleteMember } from "./actions";
+import { setWatchmanActive, resetWatchmanPassword, deleteWatchman } from "./watchman-actions";
 import { succeeded } from "@/lib/toast-result";
 
-export function MemberRowActions({ id, isActive }: { id: string; isActive: boolean }) {
+// The same three row actions for both kinds of login on the Members page.
+const KINDS = {
+  member: {
+    setActive: setMemberActive,
+    resetPassword: resetMemberPassword,
+    remove: deleteMember,
+    confirm: "Delete this member? This permanently removes their login and unassigns their flat.",
+  },
+  watchman: {
+    setActive: setWatchmanActive,
+    resetPassword: resetWatchmanPassword,
+    remove: deleteWatchman,
+    confirm: "Delete this watchman? This permanently removes their login. Their gate entries stay.",
+  },
+};
+
+export function MemberRowActions({
+  id,
+  isActive,
+  kind = "member",
+}: {
+  id: string;
+  isActive: boolean;
+  kind?: keyof typeof KINDS;
+}) {
+  const { setActive, resetPassword, remove, confirm } = KINDS[kind];
   const [isPending, startTransition] = useTransition();
   const [resetOpen, setResetOpen] = useState(false);
   const [resetError, setResetError] = useState<string | undefined>();
@@ -42,7 +68,7 @@ export function MemberRowActions({ id, isActive }: { id: string; isActive: boole
           </DialogHeader>
           <form
             action={async (formData) => {
-              const result = await resetMemberPassword({ error: undefined }, formData);
+              const result = await resetPassword({ error: undefined }, formData);
               if (result.error) setResetError(result.error);
               else setResetOpen(false);
             }}
@@ -67,7 +93,7 @@ export function MemberRowActions({ id, isActive }: { id: string; isActive: boole
         disabled={isPending}
         onClick={() =>
           startTransition(async () => {
-            await succeeded(setMemberActive(id, !isActive));
+            await succeeded(setActive(id, !isActive));
           })
         }
       >
@@ -76,8 +102,8 @@ export function MemberRowActions({ id, isActive }: { id: string; isActive: boole
 
       <ConfirmDeleteButton
         id={id}
-        action={deleteMember}
-        confirmMessage="Delete this member? This permanently removes their login and unassigns their flat."
+        action={remove}
+        confirmMessage={confirm}
       />
     </div>
   );

@@ -20,7 +20,7 @@ export function DangerZone() {
       <CardHeader>
         <CardTitle className="text-destructive">Danger Zone</CardTitle>
         <CardDescription>
-          Erase all floors, flats, members, cleaners, payments, charges, expenses, and bills — a full
+          Erase all floors, flats, members, watchmen, staff, visitor records, payments, charges, expenses, and bills — a full
           reset back to a blank building. The audit log is kept. This cannot be undone.
         </CardDescription>
       </CardHeader>
@@ -55,7 +55,7 @@ export function DangerZone() {
                 className="space-y-4"
               >
                 <p className="text-sm text-muted-foreground">
-                  This permanently deletes every floor, flat, member, cleaner, payment, charge,
+                  This permanently deletes every floor, flat, member, watchman login, staff member, visitor record, payment, charge,
                   expense, and electricity bill. Your own super-admin login, building settings, and
                   the audit log are kept. Type <span className="font-mono font-semibold">DELETE</span> to
                   confirm.

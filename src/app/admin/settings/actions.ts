@@ -45,18 +45,20 @@ export async function resetAllData(_prev: { error?: string }, formData: FormData
     return { error: 'Type "DELETE" to confirm.' };
   }
 
+  // Members' and watchmen's logins go; the building admin and super admin keep theirs.
   const members = await prisma.profile.findMany({
-    where: { role: "MEMBER", buildingId },
+    where: { role: { in: ["MEMBER", "WATCHMAN"] }, buildingId },
     select: { authUserId: true },
   });
 
   await prisma.$transaction([
+    prisma.visitorEntry.deleteMany({ where: { buildingId } }),
     prisma.cleaner.deleteMany({ where: { buildingId } }),
     prisma.expense.deleteMany({ where: { buildingId } }),
     prisma.expenseCategory.deleteMany({ where: { buildingId } }),
     prisma.electricityBill.deleteMany({ where: { buildingId } }),
     prisma.floor.deleteMany({ where: { buildingId } }),
-    prisma.profile.deleteMany({ where: { role: "MEMBER", buildingId } }),
+    prisma.profile.deleteMany({ where: { role: { in: ["MEMBER", "WATCHMAN"] }, buildingId } }),
     prisma.settings.updateMany({ where: { buildingId }, data: { lastReceiptNumber: 0 } }),
   ]);
 
