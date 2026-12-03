@@ -1,0 +1,17 @@
+# Local database for development (app data only; login still uses the dev Supabase project).
+# Start: docker compose up -d   Stop: docker compose stop   Copy dev data in: bash scripts/local-db-copy.sh
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: onecircle-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: onecircle
+    ports:
+      - "5433:5432"
+    volumes:
+      - onecircle_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+volumes:
+  onecircle_pgdata:
