@@ -13,6 +13,8 @@ const block = (selector: string) => {
 
 assert.equal(new Set(THEMES.map((t) => t.key)).size, THEMES.length, "theme keys are unique");
 assert.ok(THEMES.some((t) => t.key === DEFAULT_THEME), "default theme exists");
+assert.equal(DEFAULT_THEME, "onecircle", "OneCircle is the default theme");
+assert.equal(THEMES[0].key, "onecircle", "OneCircle is listed first");
 assert.equal(themeOf("no-such-theme").key, DEFAULT_THEME, "unknown key falls back to default");
 assert.equal(themeOf(null).key, DEFAULT_THEME, "missing key falls back to default");
 

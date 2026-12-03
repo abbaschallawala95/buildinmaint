@@ -17,6 +17,16 @@ export type Theme = {
 
 export const THEMES = [
   {
+    key: "onecircle",
+    name: "OneCircle",
+    description: "The OneCircle brand: deep navy sidebar, bright blue accents, ice-blue highlights.",
+    font: "Plus Jakarta Sans",
+    fontVar: "--font-jakarta",
+    swatches: ["#013584", "#015ECB", "#F4F8FD"],
+    darkMode: true,
+    widgets: [],
+  },
+  {
     key: "indigo",
     name: "Indigo",
     description: "Navy sidebar with an indigo accent. Polished and premium.",
@@ -100,7 +110,7 @@ export const THEMES = [
 ] as const satisfies readonly Theme[];
 
 export type ThemeKey = (typeof THEMES)[number]["key"];
-export const DEFAULT_THEME: ThemeKey = "indigo";
+export const DEFAULT_THEME: ThemeKey = "onecircle";
 
 export function isThemeKey(key: string): key is ThemeKey {
   return THEMES.some((t) => t.key === key);

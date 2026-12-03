@@ -121,6 +121,74 @@
    Generated from one table; each block sets every token the components use. Dark blocks
    (2-class specificity) beat the light block; light-only themes repeat their light colours. */
 
+[data-skin="onecircle"] {
+  --background: #F4F8FD;
+  --foreground: #0A1F44;
+  --card: #FFFFFF;
+  --card-foreground: #0A1F44;
+  --popover: #FFFFFF;
+  --popover-foreground: #0A1F44;
+  --primary: #015ECB;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E8F1FC;
+  --secondary-foreground: #013584;
+  --muted: #EEF3FA;
+  --muted-foreground: #5B6B85;
+  --accent: #B9E5FC;
+  --accent-foreground: #013584;
+  --border: #DCE6F2;
+  --input: #DCE6F2;
+  --ring: #0371E2;
+  --chart-1: #015ECB;
+  --chart-2: #269AF9;
+  --chart-3: #38A9FC;
+  --chart-4: #0252AE;
+  --chart-5: #4DB6FD;
+  --sidebar: #013584;
+  --sidebar-foreground: #C7DCF7;
+  --sidebar-primary: #269AF9;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #01459A;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #4DB6FD;
+  --radius: 1rem;
+  --font-sans: var(--font-jakarta);
+  --font-heading: var(--font-jakarta);
+}
+[data-skin="onecircle"]:is(.dark, .dark *) {
+  --background: #06142B;
+  --foreground: #E6EEFA;
+  --card: #0B1E3D;
+  --card-foreground: #E6EEFA;
+  --popover: #0B1E3D;
+  --popover-foreground: #E6EEFA;
+  --primary: #38A9FC;
+  --primary-foreground: #06142B;
+  --secondary: #11284D;
+  --secondary-foreground: #E6EEFA;
+  --muted: #0F2445;
+  --muted-foreground: #93A7C6;
+  --accent: #13325F;
+  --accent-foreground: #B9E5FC;
+  --border: #1A3358;
+  --input: #22406A;
+  --ring: #38A9FC;
+  --chart-1: #38A9FC;
+  --chart-2: #4DB6FD;
+  --chart-3: #269AF9;
+  --chart-4: #B9E5FC;
+  --chart-5: #0371E2;
+  --sidebar: #041530;
+  --sidebar-foreground: #C7DCF7;
+  --sidebar-primary: #38A9FC;
+  --sidebar-primary-foreground: #041530;
+  --sidebar-accent: #0B2A57;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: #4DB6FD;
+}
+
 [data-skin="indigo"] {
   --background: #F6F7FB;
   --foreground: #101828;
