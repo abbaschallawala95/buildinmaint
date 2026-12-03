@@ -1,6 +1,7 @@
 import "server-only";
 import ExcelJS from "exceljs";
 import type { DuesReport } from "@/lib/dues-report";
+import { APP_NAME } from "@/lib/brand";
 
 // Styled Total Dues workbook: Summary (per flat), Details (every item), Totals (by type).
 
@@ -69,7 +70,7 @@ function money(cell: ExcelJS.Cell, value: number, highlight = true) {
 
 export async function buildDuesWorkbook(report: DuesReport, buildingName: string, asOf: string): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Build Maintain";
+  wb.creator = APP_NAME;
   const subtitle = `${buildingName} · dues up to ${asOf}`;
   const { totals } = report;
   const otherTotal = totals.other.reduce((s, o) => s + o.amount, 0);

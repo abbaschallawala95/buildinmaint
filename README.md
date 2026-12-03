@@ -1,4 +1,6 @@
-# Build Maintain
+# OneCircle
+
+One Platform | One Community. Maintenance, accounts, staff and gate management for buildings and housing societies.
 
 Building / housing-society maintenance management. Admins track flats, members, monthly
 maintenance dues, extra charges, expenses, electricity bills and cleaner salaries; members see

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ThemeProvider } from "next-themes";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, Building2, LayoutDashboard, Users, Wallet, Receipt, Zap, Settings, History, Menu, X, Sparkles, PiggyBank, HandCoins, FileDown, Landmark, Palette, BarChart3, ClipboardList } from "lucide-react";
@@ -12,6 +13,7 @@ import { logout } from "@/app/login/actions";
 import { selectBuilding } from "@/app/admin/buildings/actions";
 import { themeOf } from "@/lib/themes";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { APP_NAME } from "@/lib/brand";
 
 const NAV_BY_ROLE = {
   admin: [
@@ -106,11 +108,11 @@ export function NavShell({
         }`}
       >
         <div className={`flex items-center gap-2 px-5 py-5 ${rail("md:justify-center md:px-0")}`}>
-          <div className={`flex size-9 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground ${rail("md:size-11.5 md:rounded-2xl")}`}>
-            <Building2 className="size-5" />
+          <div className={`flex size-9 items-center justify-center overflow-hidden rounded-xl bg-white ${rail("md:size-11.5 md:rounded-2xl")}`}>
+            <Image src="/brand/onecircle-mark.png" alt="" width={256} height={256} className="size-full" />
           </div>
           <div className={rail("md:hidden")}>
-            <p className="text-sm font-semibold leading-tight">Build Maintain</p>
+            <p className="text-sm font-semibold leading-tight">{APP_NAME}</p>
             <p className="text-xs text-sidebar-foreground/60">{title}</p>
           </div>
           <Button

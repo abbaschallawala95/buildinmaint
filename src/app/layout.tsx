@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Plus_Jakarta_Sans, Figtree, Bricolage_Grotesque, Onest, Inter_Tight, Nunito_Sans, Outfit } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,8 +26,8 @@ const outfit = Outfit({ subsets: ["latin", "latin-ext"], display: "swap", variab
 const themeFonts = [jakarta, figtree, bricolage, onest, interTight, nunitoSans, outfit].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
-  title: "Build Maintain",
-  description: "Building maintenance management app",
+  title: APP_NAME,
+  description: APP_TAGLINE,
 };
 
 export default function RootLayout({
