@@ -257,6 +257,13 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
   - **Mistake + fix:** removing the temporary `main` worktree followed its `node_modules` junction and deleted part of the real `node_modules`. `npm ci` restored it exactly from the lockfile. **Never junction `node_modules` into a git worktree**; give the worktree its own install, or remove the junction (`cmd /c rmdir`) before `git worktree remove`.
   - Creating a QA login through the Supabase admin API from a script was blocked by the permission system. For account changes, have the owner run the script with `!`.
 
+- **2026-12-03: full backup of the LIVE database** at the owner's request: `D:\development\db-backups\live-full_2026-12-03_2258.dump`, outside the repo.
+  - **What it holds:** every schema, including `auth` (logins and password hashes) and storage. Production was PostgreSQL 17.6 with 2 buildings, 14 profiles / auth users, 93 payments and 15 migrations.
+  - **How it was made:** read-only `pg_dump --format=custom` from the `postgres:17-alpine` container, using `.env.production-backup`'s session pooler URL (port 5432).
+  - **Verified:** the `public` schema was test-restored into a throwaway local database, the counts matched live, and the throwaway database was dropped.
+  - **To make another:** `URL=<.env.production-backup DATABASE_URL>; MSYS_NO_PATHCONV=1 docker run --rm -v "D:/development/db-backups:/backup" postgres:17-alpine pg_dump "$URL" --format=custom --compress=9 --file=/backup/live-full_<date>.dump`.
+  - **To restore the app tables:** `pg_restore --schema=public --no-owner --no-privileges -d <db> <file>`.
+
 ## Where we left off
 **Branch `enhancement` (2026-12-03, local only, not pushed):** Phase 0 (OneCircle rebrand + local Docker DB) and Phase 1 (gate register, watchman login, Staff) are **complete and tested**, including logged in as every role, and existing numbers are proven unchanged.
 
