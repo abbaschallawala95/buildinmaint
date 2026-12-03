@@ -14,6 +14,24 @@ enum Role {
   SUPER_ADMIN
   BUILDING_ADMIN
   MEMBER
+  WATCHMAN // gate staff; can only open /gate
+}
+
+// Staff roles on the Staff page (stored on the cleaners table).
+enum StaffRole {
+  CLEANER
+  WATCHMAN
+  GARDENER
+  LIFT_OPERATOR
+  OTHER
+}
+
+enum VisitorType {
+  GUEST
+  DELIVERY
+  CAB
+  SERVICE
+  OTHER
 }
 
 enum PaymentStatus {
@@ -47,6 +65,7 @@ model Building {
   auditLogs                 AuditLog[]
   sharedAnalytics           SharedAnalytics[]
   electricityBillCategories ElectricityBillCategory[]
+  visitorEntries            VisitorEntry[]
 
   @@map("buildings")
 }
@@ -72,6 +91,8 @@ model Profile {
   recordedBills           ElectricityBill[]     @relation("BillRecordedBy")
   recordedCleanerPayments CleanerPaymentEntry[] @relation("CleanerPaymentRecordedBy")
   auditLogs               AuditLog[]            @relation("AuditActor")
+  recordedVisitors        VisitorEntry[]        @relation("VisitorRecordedBy")
+  exitedVisitors          VisitorEntry[]        @relation("VisitorExitedBy")
 
   @@map("profiles")
 }
@@ -100,6 +121,7 @@ model Flat {
   payments          MaintenancePayment[]
   additionalCharges AdditionalCharge[]
   maintenanceRates  FlatMaintenanceRate[]
+  visitorEntries    VisitorEntry[]
 
   @@unique([floorId, flatNumber])
   @@map("flats")
@@ -225,11 +247,12 @@ model ElectricityBillCategory {
 }
 
 model Cleaner {
-  id            String   @id @default(uuid())
+  id            String    @id @default(uuid())
   buildingId    String
   name          String
-  monthlySalary Decimal  @db.Decimal(10, 2) // current/latest rate; see CleanerSalaryHistory for per-month rate
-  createdAt     DateTime @default(now())
+  monthlySalary Decimal   @db.Decimal(10, 2) // current/latest rate; see CleanerSalaryHistory for per-month rate
+  role          StaffRole @default(CLEANER) // shown as "Staff" in the app; the table keeps its old name
+  createdAt     DateTime  @default(now())
 
   building      Building               @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   payments      CleanerPayment[]
@@ -335,4 +358,32 @@ model SharedAnalytics {
 
   @@unique([buildingId, year, month])
   @@map("shared_analytics")
+}
+
+// One visitor's visit, recorded at the gate by a watchman (or corrected by an admin).
+// outAt null = still inside.
+model VisitorEntry {
+  id           String      @id @default(uuid())
+  buildingId   String
+  name         String
+  phone        String?
+  type         VisitorType @default(GUEST)
+  flatId       String?
+  vehicleNo    String?
+  peopleCount  Int         @default(1)
+  note         String?
+  inAt         DateTime    @default(now())
+  outAt        DateTime?
+  recordedById String?
+  exitedById   String?
+  createdAt    DateTime    @default(now())
+
+  building   Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  flat       Flat?    @relation(fields: [flatId], references: [id], onDelete: SetNull)
+  recordedBy Profile? @relation("VisitorRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  exitedBy   Profile? @relation("VisitorExitedBy", fields: [exitedById], references: [id], onDelete: SetNull)
+
+  @@index([buildingId, inAt])
+  @@index([buildingId, outAt])
+  @@map("visitor_entries")
 }
