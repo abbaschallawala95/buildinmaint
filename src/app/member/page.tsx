@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { BarChart3, ChevronRight } from "lucide-react";
+import { LatestNoticesCard } from "@/components/latest-notices-card";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -111,6 +112,8 @@ export default async function MemberDashboardPage({
           Monthly Maintenance: ₹{flat.monthlyMaintenanceAmount.toString()}
         </p>
       </div>
+
+      <LatestNoticesCard buildingId={profile!.buildingId!} href="/member/notices" />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card>

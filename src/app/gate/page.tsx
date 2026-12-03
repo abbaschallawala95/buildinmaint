@@ -8,6 +8,7 @@ import { formatIST, istDayRange, istToday, visitorDuration, visitorTypeLabel } f
 import { VisitorFormDialog } from "./visitor-form-dialog";
 import { ExitButton } from "./exit-button";
 import { addVisitor, markExit } from "./actions";
+import { LatestNoticesCard } from "@/components/latest-notices-card";
 
 const withFlat = { flat: { include: { floor: true } } } as const;
 
@@ -53,6 +54,8 @@ export default async function GatePage() {
           </Button>
         }
       />
+
+      <LatestNoticesCard buildingId={buildingId} />
 
       <Card>
         <CardHeader>
