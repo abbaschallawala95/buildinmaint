@@ -26,7 +26,7 @@ const NAV_BY_ROLE = {
     { href: "/admin/additional-income", label: "Additional Income", icon: HandCoins },
     { href: "/admin/expenses", label: "Expenses", icon: Receipt },
     { href: "/admin/electricity", label: "Electricity Bills", icon: Zap },
-    { href: "/admin/cleaners", label: "Cleaners", icon: Sparkles },
+    { href: "/admin/staff", label: "Staff", icon: Sparkles },
     { href: "/admin/export", label: "Export", icon: FileDown },
     { href: "/admin/audit-log", label: "Audit Log", icon: History },
     { href: "/admin/settings", label: "Settings", icon: Settings },

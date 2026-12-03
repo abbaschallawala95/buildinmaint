@@ -14,12 +14,14 @@ import { Label } from "@/components/ui/label";
 import { createCleaner, updateCleaner } from "./actions";
 import { succeeded } from "@/lib/toast-result";
 import { currentMonthValue } from "@/lib/utils";
+import { STAFF_ROLES } from "@/lib/staff";
+import type { StaffRole } from "@/generated/prisma/client";
 
 export function CleanerDialog({
   cleaner,
   trigger,
 }: {
-  cleaner?: { id: string; name: string; monthlySalary: string };
+  cleaner?: { id: string; name: string; role: StaffRole; monthlySalary: string };
   trigger: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -29,7 +31,7 @@ export function CleanerDialog({
       <DialogTrigger render={trigger as React.ReactElement} />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{cleaner ? "Edit Cleaner" : "Add Cleaner"}</DialogTitle>
+          <DialogTitle>{cleaner ? "Edit Staff" : "Add Staff"}</DialogTitle>
         </DialogHeader>
         <form
           onSubmit={async (e) => {
@@ -43,6 +45,21 @@ export function CleanerDialog({
           <div className="space-y-2">
             <Label htmlFor="name">Name</Label>
             <Input id="name" name="name" defaultValue={cleaner?.name} required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="role">Role</Label>
+            <select
+              id="role"
+              name="role"
+              defaultValue={cleaner?.role ?? "CLEANER"}
+              className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+            >
+              {STAFF_ROLES.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="space-y-2">
             <Label htmlFor="monthlySalary">Monthly Salary</Label>

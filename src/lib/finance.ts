@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
 import { rateForMonth } from "@/lib/rate-history";
+import { staffRoleLabel } from "@/lib/staff";
 import { buildDueSchedule, paymentState, totalDue } from "@/lib/maintenance-dues";
 
 export type Transaction = {
@@ -97,8 +98,8 @@ async function loadTransactions(
     ...cleanerEntries.map((e) => ({
       id: `cleaner-payment-entry-${e.id}`,
       date: e.paymentDate,
-      description: `Cleaner Salary — ${e.cleanerPayment.cleaner.name}`,
-      head: "Cleaner Salary",
+      description: `${staffRoleLabel(e.cleanerPayment.cleaner.role)} Salary — ${e.cleanerPayment.cleaner.name}`,
+      head: `${staffRoleLabel(e.cleanerPayment.cleaner.role)} Salary`,
       amount: Number(e.amount),
       kind: "expense" as const,
     })),

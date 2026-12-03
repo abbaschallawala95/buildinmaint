@@ -11,6 +11,7 @@ import { withErrors } from "@/lib/action-result";
 const cleanerSchema = z.object({
   name: z.string().min(1),
   monthlySalary: z.coerce.number().positive(),
+  role: z.enum(["CLEANER", "WATCHMAN", "GARDENER", "LIFT_OPERATOR", "OTHER"]).default("CLEANER"),
 });
 
 export const createCleaner = withErrors(async (formData: FormData) => {
@@ -18,6 +19,7 @@ export const createCleaner = withErrors(async (formData: FormData) => {
   const parsed = cleanerSchema.parse({
     name: formData.get("name"),
     monthlySalary: formData.get("monthlySalary"),
+    role: formData.get("role") || undefined,
   });
 
   const from = parseEffectiveFrom(formData.get("effectiveFrom"));
@@ -32,7 +34,7 @@ export const createCleaner = withErrors(async (formData: FormData) => {
   });
   await logAudit(admin.id, "CREATE", "Cleaner", cleaner.id, parsed, buildingId);
 
-  revalidatePath("/admin/cleaners");
+  revalidatePath("/admin/staff");
 });
 
 const updateCleanerSchema = cleanerSchema.extend({ id: z.string().uuid() });
@@ -43,9 +45,10 @@ export const updateCleaner = withErrors(async (formData: FormData) => {
     id: formData.get("id"),
     name: formData.get("name"),
     monthlySalary: formData.get("monthlySalary"),
+    role: formData.get("role") || undefined,
   });
   const cleaner = await prisma.cleaner.findFirst({ where: { id: parsed.id, buildingId } });
-  if (!cleaner) throw new Error("Cleaner not found");
+  if (!cleaner) throw new Error("Staff member not found");
 
   const { month, year } = parseEffectiveFrom(formData.get("effectiveFrom"));
 
@@ -63,24 +66,24 @@ export const updateCleaner = withErrors(async (formData: FormData) => {
       now.getMonth() + 1,
       now.getFullYear(),
     );
-    await tx.cleaner.update({ where: { id: parsed.id }, data: { name: parsed.name, monthlySalary: current } });
+    await tx.cleaner.update({ where: { id: parsed.id }, data: { name: parsed.name, role: parsed.role, monthlySalary: current } });
   });
   await logAudit(admin.id, "UPDATE", "Cleaner", parsed.id, {
     ...parsed,
     effectiveFrom: `${year}-${String(month).padStart(2, "0")}`,
   }, buildingId);
 
-  revalidatePath("/admin/cleaners");
+  revalidatePath("/admin/staff");
 });
 
 export const deleteCleaner = withErrors(async (id: string) => {
   const { profile: admin, buildingId } = await requireAdminContext();
   const cleaner = await prisma.cleaner.findFirst({ where: { id, buildingId } });
-  if (!cleaner) throw new Error("Cleaner not found");
+  if (!cleaner) throw new Error("Staff member not found");
   await prisma.cleaner.delete({ where: { id } });
   await logAudit(admin.id, "DELETE", "Cleaner", id, undefined, buildingId);
 
-  revalidatePath("/admin/cleaners");
+  revalidatePath("/admin/staff");
   revalidatePath("/admin");
 });
 
@@ -106,7 +109,7 @@ export const addCleanerPaymentEntry = withErrors(async (formData: FormData) => {
     notes: formData.get("notes") || undefined,
   });
   const cleaner = await prisma.cleaner.findFirst({ where: { id: parsed.cleanerId, buildingId } });
-  if (!cleaner) throw new Error("Cleaner not found");
+  if (!cleaner) throw new Error("Staff member not found");
 
   const payment = await prisma.cleanerPayment.upsert({
     where: { cleanerId_month_year: { cleanerId: parsed.cleanerId, month: parsed.month, year: parsed.year } },
@@ -130,7 +133,7 @@ export const addCleanerPaymentEntry = withErrors(async (formData: FormData) => {
     amount: parsed.amount,
   }, buildingId);
 
-  revalidatePath("/admin/cleaners");
+  revalidatePath("/admin/staff");
   revalidatePath("/admin");
 });
 
@@ -143,6 +146,6 @@ export const deleteCleanerPaymentEntry = withErrors(async (id: string) => {
   await prisma.cleanerPaymentEntry.delete({ where: { id } });
   await logAudit(admin.id, "DELETE", "CleanerPaymentEntry", id, undefined, buildingId);
 
-  revalidatePath("/admin/cleaners");
+  revalidatePath("/admin/staff");
   revalidatePath("/admin");
 });

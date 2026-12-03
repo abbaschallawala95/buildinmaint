@@ -41,7 +41,7 @@ export function DeleteBuildingDialog({ building }: { building: { id: string; nam
         >
           <input type="hidden" name="id" value={building.id} />
           <p className="text-sm text-muted-foreground">
-            This permanently deletes every floor, flat, member, admin login, cleaner, payment,
+            This permanently deletes every floor, flat, member, admin login, watchman login, staff member, visitor record, payment,
             expense, and electricity bill for this building. This cannot be undone. Type{" "}
             <span className="font-mono font-semibold">{building.name}</span> to confirm.
           </p>
