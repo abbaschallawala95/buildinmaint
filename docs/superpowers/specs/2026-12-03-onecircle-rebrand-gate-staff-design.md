@@ -27,13 +27,14 @@ The rule for the whole round: existing behaviour and numbers do not change.
 
 ### Assets
 - Move the 4 PNGs from the repo root into `brand/` (tracked): the wordmark `onecircle-logo.png`, the marks `onecircle-mark.png` (white background) and `onecircle-mark-transparent.png`, and `brand-colours.png`.
-- Generate, with a one-off script that is not committed (`sharp`, already a Next dependency):
-  - `src/app/icon.png` (32×32 favicon via the Next file convention; replaces `src/app/icon.svg`)
+- Generate with the committed script `scripts/make-brand-icons.mjs` (`sharp`, already a Next dependency), so the icons can be regenerated if the logo changes:
+  - `src/app/icon.png` (64×64 favicon with rounded corners via the Next file convention; replaces `src/app/icon.svg`)
   - `src/app/apple-icon.png` (180×180)
   - `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (mark centred in the maskable safe zone on a `#013584` background)
   - `public/brand/onecircle-logo.png` (wordmark, trimmed, for the login page)
   - Android `mipmap-*/ic_launcher*.png`
-- The transparent mark has stray pixels around the "1". Generate from the white-background mark and key the white out, or clean the alpha, then check by eye at 16 and 32 px.
+- The transparent mark has stray pixels around the "1", and its navy "1" would vanish on a dark background. So every icon is generated from the **white-background** mark on a white tile, and the Android adaptive icon background is white. Check by eye at small sizes.
+- **Local DB:** development moves to a Docker Postgres (`onecircle-db`, port 5433) holding a copy of the dev DB. Login still uses the cloud dev Supabase project (owner's choice, 2026-12-03).
 
 ### Text
 | Where | Change |
