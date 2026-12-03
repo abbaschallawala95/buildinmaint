@@ -3,7 +3,10 @@
 ## What this is
 **OneCircle** ("One Platform | One Community"; formerly *Build Maintain*): a building and housing-society management app covering maintenance, accounts, staff and the gate register. Next.js 16 (App Router) + Prisma 7 + Supabase Auth, Postgres via Supabase. The roadmap for all phases (societies with wings, bungalows, committee, UPI and so on) is in `docs/ONECIRCLE-ROADMAP.md`.
 
-> **Status (2026-12-03):** Phases 0 (rebrand) and 1 (gate register, watchman login, Staff) are built and tested on the local branch `enhancement`. **They are not pushed or live.** Production still runs `main` at `319f878`, under the name "Build Maintain".
+> **Status (2026-12-03):** Phases 0 (rebrand), 1 (gate register, watchman login, Staff) and 2 (notices, complaints) are built and tested on the branch `enhancement`.
+> - **Not merged, not live:** production still runs `main` at `319f878`, under the name "Build Maintain".
+> - **GitHub:** `origin/enhancement` = `99f4dd5` (Phases 0 + 1). The Phase 2 commits after it are local only until the owner says push.
+> - **Next phase:** Phase 3, which waits for the owner's yes.
 
 ## Stack
 - Next.js 16, React 19, Tailwind 4, shadcn/ui components (`src/components/ui`)
@@ -22,13 +25,17 @@
 - **Nav**: `src/components/nav-shell.tsx` — off-canvas drawer sidebar below `md` breakpoint (hamburger button, backdrop, closes when a menu link is tapped), static sidebar on desktop. Drives both `/admin` and `/member` layouts; also renders the Super Admin building switcher.
 - **Cleaners** (`/admin/cleaners`): `Cleaner` (name, current monthly salary) + `CleanerSalaryHistory` (rate by effective month — a change applies from its "Salary Effective From" month, which can be back-dated; earlier months keep the old rate) + `CleanerPayment` (one row per cleaner/month) + `CleanerPaymentEntry` (many payments per month, so salary can be paid in installments; status Unpaid/Partial/Paid is derived from paid-vs-due). An advance is just an entry recorded against a future month via the existing month/year filter. All `CleanerPaymentEntry` rows feed `totalOutgoing`/closing balance in `src/lib/finance.ts` alongside expenses and electricity bills.
 - **Exports** (`/admin/export`): Monthly Report (income/expense summary, per-flat maintenance status, transactions for a picked month) and Total Dues Report (every flat's accumulated dues + unpaid-months list/count + unpaid charges), each downloadable as PDF (`pdf-lib`) or Excel (`exceljs`) via plain GET routes under `/api/admin/export/*`.
-- **On `enhancement` only (Phase 0 + 1, 2026-12-03; details in the session log):**
+- **On `enhancement` only (Phases 0–2, 2026-12-03; details in the session log):**
   - The OneCircle brand: `src/lib/brand.ts`, logo and icons from `brand/`, and a default `onecircle` theme.
   - **Staff** (`/admin/staff`; `/admin/cleaners` redirects): cleaners with a role.
   - **Watchman logins** on the Members page's Watchmen tab.
   - **Gate** (`/gate`): the watchman adds visitors and marks exits.
   - **Admin → Visitors**: the register, with an Excel export.
   - **Member → My Visitors.**
+  - **Phase 2:**
+    - **Admin → Notices:** post, edit, pin, "show until" date, delete. Members see notices on the dashboard card and the Notices page; the watchman sees them on the gate.
+    - **Admin → Complaints** and **Member → My Complaints:** category and status, with a reply thread, and the member can reopen a closed complaint. Rules are in `src/lib/community.ts`.
+    - Unread badges come through the `NavShell` `badges` prop, filled in by the admin and member layouts.
 
 No dedicated in-repo plan/TODO doc exists — DB migration names double as a rough changelog (`init` → `stage2_expenses_bills_settings` → `add_cleaners`).
 
@@ -311,11 +318,11 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
   - **The `enhancement` branch on GitHub is at `99f4dd5`** (pushed at the owner's request, not merged). The Phase 2 commits after it are local only.
 
 ## Where we left off
-**Branch `enhancement` (2026-12-03, local only, not pushed):** Phase 0 (OneCircle rebrand + local Docker DB) and Phase 1 (gate register, watchman login, Staff) are **complete and tested**, including logged in as every role, and existing numbers are proven unchanged.
+**Branch `enhancement` (2026-12-03):** Phase 0 (OneCircle rebrand + local Docker DB), Phase 1 (gate register, watchman login, Staff) and Phase 2 (notices, complaints with a reply thread) are **complete and tested**, logged in as every role. Existing numbers are proven unchanged (Phase 1 check; Phase 2 touches no money code). GitHub has `enhancement` up to `99f4dd5`; the Phase 2 commits are local only.
 
 **Before going live** (only when the owner says push):
 - Pushing even the `enhancement` branch creates a Vercel *preview* deployment, and preview uses the **production DB**.
-- Run the 2 new production migrations first: `20261203000000_settings_theme_default_onecircle` and `20261203010000_gate_register_and_staff_roles`.
+- Take a fresh live backup first, then run the 3 new production migrations: `20261203000000_settings_theme_default_onecircle`, `20261203010000_gate_register_and_staff_roles` and `20261203020000_notices_and_complaints`.
 - Decide whether to switch production buildings to the OneCircle theme.
 - Build the Android 1.2 release APK.
 - Decide on the Next 16.5 security upgrade.
