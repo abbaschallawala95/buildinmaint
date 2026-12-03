@@ -1,13 +1,18 @@
 # Handover
 
 ## What this is
-Building/society maintenance management app. Next.js 16 (App Router) + Prisma 7 + Supabase Auth, Postgres via Supabase.
+**OneCircle** ("One Platform | One Community"; formerly *Build Maintain*): a building and housing-society management app covering maintenance, accounts, staff and the gate register. Next.js 16 (App Router) + Prisma 7 + Supabase Auth, Postgres via Supabase. The roadmap for all phases (societies with wings, bungalows, committee, UPI and so on) is in `docs/ONECIRCLE-ROADMAP.md`.
+
+> **Status (2026-12-03):** Phases 0 (rebrand) and 1 (gate register, watchman login, Staff) are built and tested on the local branch `enhancement`. **They are not pushed or live.** Production still runs `main` at `319f878`, under the name "Build Maintain".
 
 ## Stack
 - Next.js 16, React 19, Tailwind 4, shadcn/ui components (`src/components/ui`)
 - Prisma 7 (`prisma/schema.prisma`), generated client output to `src/generated/prisma` (gitignored — regenerated via `postinstall` script)
 - Supabase for auth (`src/lib/supabase/`); `Profile` model mirrors `auth.users`
 - **Multi-building/multi-tenant** (added 2026-08-07): every `Profile` optionally belongs to a `Building`. Roles: `SUPER_ADMIN` (no building, cross-building via a switcher), `BUILDING_ADMIN` (locked to one building), `MEMBER` (locked to one building) — both admin roles route to `/admin`, `MEMBER` to `/member`, from `src/app/page.tsx`. See `src/lib/building-context.ts` for how every admin page/action resolves "which building am I operating on".
+- **On `enhancement` only:**
+  - A fourth role, `WATCHMAN`, routes to `/gate`.
+  - Who may open which area is decided by allow-lists in `src/lib/roles.ts` (`canAccess`, `homeFor`). **Every new role must be added there.**
 
 ## Features built (as of 2026-07-30, updated through 2026-09-02)
 - **Super Admin**: `/admin/buildings` — full CRUD for buildings (create/rename/delete, delete requires typing the exact building name) and their one admin each (create/edit/reset-password/remove, admin details tucked into a dropdown per building row). A sidebar building-switcher (cookie-backed) lets Super Admin act as admin for whichever building is selected — same `/admin/**` pages as `BUILDING_ADMIN`, just building-scoped by context instead of by profile.
@@ -17,6 +22,13 @@ Building/society maintenance management app. Next.js 16 (App Router) + Prisma 7 
 - **Nav**: `src/components/nav-shell.tsx` — off-canvas drawer sidebar below `md` breakpoint (hamburger button, backdrop, closes when a menu link is tapped), static sidebar on desktop. Drives both `/admin` and `/member` layouts; also renders the Super Admin building switcher.
 - **Cleaners** (`/admin/cleaners`): `Cleaner` (name, current monthly salary) + `CleanerSalaryHistory` (rate by effective month — a change applies from its "Salary Effective From" month, which can be back-dated; earlier months keep the old rate) + `CleanerPayment` (one row per cleaner/month) + `CleanerPaymentEntry` (many payments per month, so salary can be paid in installments; status Unpaid/Partial/Paid is derived from paid-vs-due). An advance is just an entry recorded against a future month via the existing month/year filter. All `CleanerPaymentEntry` rows feed `totalOutgoing`/closing balance in `src/lib/finance.ts` alongside expenses and electricity bills.
 - **Exports** (`/admin/export`): Monthly Report (income/expense summary, per-flat maintenance status, transactions for a picked month) and Total Dues Report (every flat's accumulated dues + unpaid-months list/count + unpaid charges), each downloadable as PDF (`pdf-lib`) or Excel (`exceljs`) via plain GET routes under `/api/admin/export/*`.
+- **On `enhancement` only (Phase 0 + 1, 2026-12-03; details in the session log):**
+  - The OneCircle brand: `src/lib/brand.ts`, logo and icons from `brand/`, and a default `onecircle` theme.
+  - **Staff** (`/admin/staff`; `/admin/cleaners` redirects): cleaners with a role.
+  - **Watchman logins** on the Members page's Watchmen tab.
+  - **Gate** (`/gate`): the watchman adds visitors and marks exits.
+  - **Admin → Visitors**: the register, with an Excel export.
+  - **Member → My Visitors.**
 
 No dedicated in-repo plan/TODO doc exists — DB migration names double as a rough changelog (`init` → `stage2_expenses_bills_settings` → `add_cleaners`).
 
@@ -30,6 +42,18 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
 - Production (ref `iupjbwhqarozhgkmqvgg`, `ap-southeast-1`) values are kept locally in `.env.production-backup` / `.env.local.production-backup` (gitignored via `.env*`). To run a migration against production: temporarily swap those back in, `npx prisma migrate deploy`, swap back.
 - Workflow: change → test locally against dev DB → only then commit/push (push to `main` auto-deploys to Vercel).
 - The older notes below that say "local `.env` and Vercel share the same live DB" describe the setup **before** 2026-10-24.
+- **Since 2026-12-03, app data is in a local Docker database**:
+  - `docker compose up -d` starts container `onecircle-db` (postgres:17) on `localhost:5433`, db `onecircle`.
+  - `.env`'s `DATABASE_URL` points there. The dev Supabase DB URL is kept in `.env.dev-supabase-backup`.
+  - `.env.local` (login) still points at the dev Supabase project, which must be unpaused for any login.
+  - Refresh the local data with `bash scripts/local-db-copy.sh && npx prisma migrate deploy`.
+
+### Live database backups
+- The latest full backup is `D:\development\db-backups\live-full_2026-12-03_2258.dump` (see the 2026-12-03 session log). Backups are kept **outside the repo** because they contain residents' details and password hashes.
+- There are two ways to make one; both only read from production:
+  - **Docker:** `postgres:17-alpine` `pg_dump`, as in the session log.
+  - **Without Docker:** this PC has the PostgreSQL 18 client installed at `C:\Program Files\PostgreSQL\18\bin\` (`pg_dump` / `pg_restore` 18.3, which can dump the PostgreSQL 17.6 server). Use the session pooler URL (port 5432) from `.env.production-backup` with `--format=custom --compress=9`.
+- Check a backup with `pg_restore --list <file>`. To test that it restores, load the `public` schema into a throwaway database (`--no-owner --no-privileges`) and compare row counts.
 
 ### Env vars (set in Vercel project settings + local `.env`, never commit values)
 - `DATABASE_URL` — Supabase Postgres. **Two different connections in use on purpose:**
@@ -283,5 +307,29 @@ No dedicated in-repo plan/TODO doc exists — DB migration names double as a rou
 **Everything else is live**, including the rest of the 2026-11-03 receipts (`f3aafce`; production migration `20261103000000_add_receipt_numbers` applied first, then Vercel deploy succeeded, `/login` 200, `/api/receipt-image?id=nope` answers the route's own "Not found"). Production after the migration: one building has 3 numbered payments (0001-0003, Nov and Dec 2026; next 0004), the other has none. No receipt has been opened, sent or printed on production, and a paper printout has not been checked. The owner confirmed the chat opens in the WhatsApp desktop app on localhost; attaching the image there and the phone flow have not been confirmed. Dev DB: My Building first/101 Nov 2026 is receipt 0001, counter at 1. Also live: the 2026-11-02 Analytics PDF redesign (`ce0595a`, no migration; Vercel deploy succeeded, `/login` 200, the signed-out export link returns 403; the PDF was reviewed by eye from a script using dev data, but its download button was not run through the app, locally or live) and the 2026-11-01 export changes, all without migrations: Total Dues redesign `2d6a601`, its "Up to month" picker `42c7427`, and the Monthly Report carrying the previous month's closing balance as its opening balance `13356f0`. Each Vercel deploy succeeded and `/login` returned 200. The new exports were checked locally (Total Dues totals match Admin → Maintenance at ₹45,200; month balances chain Sep close = Oct open, Oct close = Nov open = all-time balance on the dev DB), but neither the month picker nor the new monthly balances were downloaded through the app before pushing (local server was off), and nothing was downloaded on production (dev DB test data: Sunrise A-101 Oct 2026 part-paid ₹700 of ₹1,500, A-102 charge "Parking light repair share" ₹350), the 2026-10-31 cleaner advances, electricity categories and partial payments (`b99cdd0`; production migration `20261031000000_electricity_bill_categories` applied first, Vercel deploy succeeded, `/login` 200, `/admin/electricity` redirects to login when signed out; dev DB has test data: My Building flat first/101 part-paid ₹300 of ₹600 for Oct 2026, a "Water Pump" bill, cleaner Suman bhai with a ₹200 Jan advance), the Android app, the 2026-10-27 Maintenance menu (`f46ee76`; production migration `20261027000000_add_previous_due_type` applied first, Vercel deploy succeeded, `/login` 200, `/admin/maintenance` redirects to login when signed out; the dev DB has 3 test previous dues for Sunrise Apartments) and the 2026-10-26 analytics + sharing (`a00d6f3`; production migration `20261026000000_add_shared_analytics` applied first, Vercel deploy succeeded, `/login` 200, `/admin/analytics` redirects to login when signed out). Nothing is shared on production yet; the dev DB has October 2026 shared for Sunrise Apartments as an example. 2026-10-25: production migration `20261025000000_add_settings_theme` applied (`prisma migrate deploy` with `.env.production-backup` loaded in a subshell — no file swapping needed), then `f61de6b` (all 2026-10-24 review fixes + themes + speed fixes, one commit) pushed to `main`; Vercel deploy succeeded, `/login` 200, `/admin` redirects to login when signed out. All production buildings start on Indigo (looks like before). Mockups `standalone.html` / `standalone-current.html` stay local and uncommitted. Earlier live features: Additional Income (`12f1d8f`), month/year filter (`625d7ae`), danger-zone reset (`cb04c5c`), cleaner salary history (`709982b`), flat dues (`a21be19`), PDF/Excel + rebrand (`979e86c`), multi-building + RLS (`bce02fc`), forced password change (`9a05de6`).
 
 ## Next session: start here
+**First, OneCircle (branch `enhancement`, local only):**
+1. **Phase 2 waits for the owner.** Ask "Should I start Phase 2 (notices and announcements, complaints and requests)?" Never start a phase without a yes. After each phase, update this file first.
+2. **Nothing goes to GitHub until the owner says "push".**
+   - Pushing even the `enhancement` branch makes a Vercel preview deployment, and preview uses the **production DB**, which doesn't have the new tables yet.
+   - Go-live order:
+     1. Take a fresh backup of the live DB.
+     2. Apply the 2 production migrations (`20261203000000_settings_theme_default_onecircle`, `20261203010000_gate_register_and_staff_roles`), with explicit go-ahead.
+     3. Merge to `main` and push.
+     4. Check the live site.
+     5. Decide whether to switch production buildings to the OneCircle theme.
+     6. Build the Android 1.2 release APK (`versionCode 3`, same key) when the owner asks.
+3. **Open decisions to raise:**
+   - The Next 16.5 upgrade (`npm audit`: moderate advisories in 16.0–16.4.4).
+   - Recolouring the PDF/Excel exports from indigo to the OneCircle blue.
+   - A one-line font fix for the forced "Set a new password" dialog (serif today, also on production).
+4. **Dev test logins:** `admin@test.local` (super admin), `test@gmail.com` (member, My Building), `gate@test.local` (watchman, My Building). The owner has the passwords from the 2026-12-03 session; they are not recorded here. If Claude needs to change a login, the owner must run the script with `!` (the permission system blocks Claude from doing it).
+5. **Local setup:**
+   - Run `docker compose up -d` before `npm run dev` / `npm start`.
+   - If login fails, check whether `buildinmaint-dev` has auto-paused.
+   - If a `next start` survives being stopped, kill the `node` process holding port 3000.
+   - After changing a `public/` image, delete `.next/cache/images`.
+   - `npm run build` may stop once on Next's security notice; run it again.
+
+**Older open questions (before OneCircle):**
 Ask whether Send on WhatsApp also opens the chat directly for a member the phone has never chatted with (the unofficial `jid` extra may need an existing chat or contact; WhatsApp shows its picker otherwise). Remind the owner to back up `%USERPROFILE%\BuildMaintain-keys`. Old Chrome-based app: the owner should uninstall it if it's still on the phone.
 Ask whether a printed receipt looks right. Confirm the owner is happy for December's advance payment to carry a number in the same sequence, and for part payments to get receipts (they do now; the original ask was full payment only). Ask whether the owner downloaded the live Analytics PDF (Admin → Analytics, pick a month) and whether it looks right. If `tsx` scripts hit `EMAXCONNSESSION` on the dev DB while the dev server runs, give the script its own small pool (`max: 3`). Ask whether the owner downloaded the live Total Dues report (Excel + PDF, try "Up to month" = October 2026) and the October 2026 Monthly Report (opening = September closing; closing = opening + income − expenses). Ask whether "Other" previous dues should also show under "Other dues" on the Maintenance page, to match the export. Ask whether any live months now showing Partial were really discounts (they now count the difference as due). Ask whether the owner entered their real previous dues under Admin → Maintenance on the live site. Ask whether the owner tried Admin → Analytics live (share a month, check a member dashboard); the super-admin path via the building switcher was not clicked through in testing. Production migrations need the owner's explicit go-ahead each time (the permission check blocks them otherwise). Remind the owner to back up `signing.keystore` + `signing-key-info.txt` from the PWABuilder zip if not done yet. Ask whether they checked the live site after login: Themes page opens, a theme change shows on that building's dashboard, a new audit-log entry shows IST time. Suggest moving the Vercel function region near the DB if pages still feel slow. Remember: (1) local env = dev DB; production migrations are a deliberate manual step: `(set -a; . ./.env.production-backup; set +a; npx prisma migrate deploy)` — no file swapping; (2) any new admin page/query must be scoped through `requireAdminContext()`/`buildingId`, and Members-page actions must keep `role: "MEMBER"`; (3) new admin actions should use `withErrors()` and their dialogs `succeeded()`; (4) run `npm test`, `npm run lint`, `npx tsc --noEmit` before pushing; (5) if Supabase fails with `ENOTFOUND tenant/user ...`, check for a paused project; (6) if a background server says "Ready" but the site is unreachable, kill stray `node` processes holding port 3000 and restart.
